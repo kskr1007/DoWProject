@@ -12,11 +12,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.addTextChangedListener
 
 class MainActivity : AppCompatActivity() {
     private lateinit var myUsername: EditText
     private lateinit var myPassword: EditText
     private lateinit var myButton: Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleLog("in on Create")
@@ -27,57 +29,28 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        // assigning values
         myUsername = findViewById(R.id.username)
         myPassword = findViewById(R.id.password)
         myButton = findViewById(R.id.button)
 
-        // add listener on this field
-        myUsername.addTextChangedListener(myTextWatcher)
 
         myButton.setOnClickListener {
             // get username
             val username = myUsername.text.toString()
-            // check if blank
-            if(username.isBlank()){
+            // get password
+            val password = myPassword.text.toString()
+            // check if either are blank
+            if(username.isBlank() || password.isBlank()){
                 // error message
-                Toast.makeText(applicationContext, "Username needed!", Toast.LENGTH_LONG).show()
-
+                Toast.makeText(applicationContext, "Username and/or Password needed!", Toast.LENGTH_LONG).show()
             }
-            // move to next activity
+            // move to next activity if both are given
             else {
                 val mySecondScreenIntent = Intent(this, MainActivity2::class.java)
-                mySecondScreenIntent.putExtra("location", "my city")
+                mySecondScreenIntent.putExtra("username", username.toString())
                 startActivity(mySecondScreenIntent)
             }
-        }
-    }
-
-    private val myTextWatcher: TextWatcher = object: TextWatcher{
-        override fun afterTextChanged(s: Editable?) {
-
-        }
-
-        override fun beforeTextChanged(
-            s: CharSequence?,
-            start: Int,
-            count: Int,
-            after: Int
-        ) {
-
-        }
-
-        override fun onTextChanged(
-            s: CharSequence?,
-            start: Int,
-            before: Int,
-            count: Int
-        ) {
-            // getting the username while it is being typed
-            val inputtedUsername = myUsername.text.toString()
-            // boolean to enable login once username has a value
-            val enableButton = inputtedUsername.isNotBlank()
-            // enable button if true
-            myButton.isEnabled = enableButton
         }
     }
 
